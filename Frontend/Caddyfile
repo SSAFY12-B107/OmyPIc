@@ -13,9 +13,11 @@
 	}
 	handle {
 		root * /srv
-		try_files {path} /index.html
-		@revalidate path /index.html /sw.js /registerSW.js /manifest.webmanifest
-		header @revalidate Cache-Control "no-cache"
-		file_server
+		route {
+			try_files {path} /index.html
+			@revalidate path / /index.html /sw.js /registerSW.js /manifest.webmanifest
+			header @revalidate Cache-Control "no-cache"
+			file_server
+		}
 	}
 }
