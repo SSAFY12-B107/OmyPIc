@@ -73,13 +73,32 @@ jobs:
           WIT_AI_API_KEY: test_key
 
   images:
+    if: github.event_name != 'push'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: docker build -t omypic-web:ci Frontend
-      - run: docker build -t omypic-api:ci Backend
-      - name: Smoke test Caddy and FastAPI without external services
-        run: bash .github/scripts/smoke-images.sh
+      - run: bash .github/scripts/build-images.sh
+
+  publish:
+    needs: [frontend, backend]
+    if: >-
+      github.event_name == 'push' &&
+      github.repository == 'SSAFY12-B107/OmyPIc' &&
+      (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/ci/github-actions-checks')
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: bash .github/scripts/build-images.sh
+      - name: Publish tested images and verify GHCR pulls
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .github/scripts/publish-images.sh
