@@ -29,6 +29,7 @@ docker network create omypic-ci
 docker run --rm omypic-api:ci sh -ec 'test "$(id -u)" != 0; ffmpeg -version; celery --version; pip check'
 docker run --rm omypic-web:ci sh -ec 'test ! -e /app/node_modules; ! command -v nginx; caddy validate --config /etc/caddy/Caddyfile'
 # Bypass database initialization and the scheduled user reset during CI.
+docker run --rm --env-file "$tmp/env" omypic-api:ci python -c 'import main, tasks.audio_tasks; main.app.openapi()'
 docker run -d --network omypic-ci --name backend --env-file "$tmp/env" omypic-api:ci \
   uvicorn main:app --host 0.0.0.0 --port 8000 --lifespan off
 docker run -d --network omypic-ci --name web -p 127.0.0.1:8080:80 omypic-web:ci

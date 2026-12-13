@@ -102,7 +102,7 @@ def evaluate_random_problem_task(self, test_id, problem_id, user_id, audio_conte
         problem = db.problems.find_one({"_id": ObjectId(problem_id)})
         
         # 음성 변환
-        audio_processor = AudioProcessor(model_name="whisper-large-v3")
+        audio_processor = AudioProcessor()
         transcribed_text = audio_processor.process_audio(audio_content)
         
         # 스크립트 저장
@@ -247,7 +247,7 @@ def process_audio_task(self, test_id, problem_id, problem_number, audio_content_
         
         # 2. AudioProcessor를 사용하여 오디오 텍스트 변환
         try:
-            audio_processor = AudioProcessor(model_name="whisper-large-v3")
+            audio_processor = AudioProcessor()
             # audio_content_bytes를 직접 전달
             transcribed_text = audio_processor.process_audio_for_celery(audio_content_bytes)
             logger.info(f"음성 변환 완료: {transcribed_text[:50]}...")
