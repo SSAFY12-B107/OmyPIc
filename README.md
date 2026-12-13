@@ -1,3 +1,5 @@
+[서버 빌드 가이드 · GitHub Actions, GHCR 및 보안 검사](server/README.md)
+
 # 목차
 1. [기획 배경](#기획-배경)
 3. [서비스 목표](#서비스 목표)
