@@ -123,11 +123,7 @@ function TestExam() {
     // 랜덤 문제인 경우
     if (isRandomProblem && currentSingleProblem?.audio_s3_url) {
       if (!audioCache[currentProblem]) {
-        const correctedUrl = currentSingleProblem.audio_s3_url.replace(
-          "ap-northeast-2",
-          "us-east-2"
-        );
-        const audioObj = new Audio(correctedUrl);
+        const audioObj = new Audio(currentSingleProblem.audio_s3_url);
         audioCache[currentProblem] = audioObj;
         console.log(`랜덤 문제 오디오 객체 생성됨:`, audioObj);
       }
@@ -143,11 +139,7 @@ function TestExam() {
         console.log("problemData", problemData);
         if (problemData && problemData.audio_s3_url) {
           if (!audioCache[i]) {
-            const correctedUrl = problemData.audio_s3_url.replace(
-              "ap-northeast-2",
-              "us-east-2"
-            );
-            const audioObj = new Audio(correctedUrl);
+            const audioObj = new Audio(problemData.audio_s3_url);
             audioCache[i] = audioObj;
             console.log(`오디오 캐시 저장됨 [${i}]:`, audioObj);
           }

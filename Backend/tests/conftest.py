@@ -36,10 +36,6 @@ def setup_test_env():
     os.environ["MONGODB_URL"] = "mongodb://localhost:27017"
     os.environ["JWT_SECRET_KEY"] = secrets.token_hex(32)
     os.environ["REFRESH_TOKEN_SECRET_KEY"] = secrets.token_hex(32)
-    os.environ["AWS_ACCESS_KEY_ID"] = "test_aws_key"
-    os.environ["AWS_SECRET_ACCESS_KEY"] = "test_aws_secret"
-    os.environ["AWS_REGION"] = "ap-northeast-2"
-    os.environ["AWS_S3_BUCKET_NAME"] = "test-bucket"
 
     yield
 

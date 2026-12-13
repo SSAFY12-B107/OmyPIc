@@ -157,7 +157,7 @@ class SingleProblemResponse(BaseModel):
                 "problem_category": "short_conversation",
                 "topic_category": "listening",
                 "content": "What does the woman suggest about the report?",
-                "audio_s3_url": "https://example-bucket.s3.amazonaws.com/audio/problem123.mp3",
+                "audio_s3_url": "/problem-audio/problem123.mp3",
                 "high_grade_kit": True,
                 "user_id": "507f1f77bcf86cd799439022"
             }

@@ -7,7 +7,8 @@
 		}
 		reverse_proxy {$API_UPSTREAM:backend:8000}
 	}
-	handle /assets/* {
+	@static path /assets/* /problem-audio/*
+	handle @static {
 		root * /srv
 		file_server
 	}

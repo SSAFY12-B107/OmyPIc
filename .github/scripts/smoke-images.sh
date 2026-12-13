@@ -10,11 +10,6 @@ cleanup() {
 }
 trap cleanup EXIT
 cat > "$tmp/env" <<'EOF'
-AWS_ACCESS_KEY_ID=ci-placeholder
-AWS_SECRET_ACCESS_KEY=ci-placeholder
-AWS_REGION=ap-northeast-2
-AWS_S3_BUCKET_NAME=ci-test
-AWS_EC2_METADATA_DISABLED=true
 CORS_ORIGINS=http://localhost:5173
 FRONTEND_URL=http://localhost:5173
 NAVER_REDIRECT_URI=http://localhost:8000/naver/callback

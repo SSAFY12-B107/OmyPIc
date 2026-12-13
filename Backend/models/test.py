@@ -82,7 +82,7 @@ class TestModel(BaseModel):
                         "problem_category": "묘사",
                         "topic_category": "주거",
                         "problem": "자기소개를 해보세요.",
-                        "audio_s3_url": "https://example-bucket.s3.amazonaws.com/audio/problem123.mp3",
+                        "audio_s3_url": "/problem-audio/problem123.mp3",
                         "user_response": "안녕하세요. 저는...",
                         "score": "IH",
                         "feedback": {
