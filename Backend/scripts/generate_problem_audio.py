@@ -8,7 +8,7 @@ from tempfile import NamedTemporaryFile
 from gtts import gTTS
 
 
-def generate(source: Path, output: Path) -> str:
+def generate(source: Path, output: Path) -> Path:
     text = source.read_text(encoding="utf-8").strip()
     if not text:
         raise ValueError(f"Empty prompt: {source.name}")
@@ -26,7 +26,7 @@ def generate(source: Path, output: Path) -> str:
             temp.replace(target)
         finally:
             temp.unlink(missing_ok=True)
-    return "/problem-audio/" + name
+    return target
 
 
 if __name__ == "__main__":
