@@ -72,18 +72,67 @@ jobs:
           CELERY_RESULT_BACKEND: redis://localhost:6379/1
           WIT_AI_API_KEY: test_key
 
-  images:
-    if: github.event_name != 'push'
-    runs-on: ubuntu-24.04-arm
+  codeql:
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, python]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}
+          output: ${{ runner.temp }}/codeql
+      - name: Block critical CodeQL findings
+        run: |
+          jq -es '
+            [.[].runs[] | (.tool.driver.rules | map({key: .id, value: .properties["security-severity"]}) | from_entries) as $scores
+             | .results[] | select((($scores[.ruleId] // "0") | tonumber) >= 9) | .ruleId]
+            | debug | length == 0' "$RUNNER_TEMP"/codeql/*.sarif
+
+  images:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - run: bash .github/scripts/build-images.sh
+      - name: Scan both ARM64 images with Trivy
+        run: bash .github/scripts/scan-images.sh
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: trivy-reports
+          path: ${{ runner.temp }}/scans/*.json
+          retention-days: 7
+      - name: Save verified image pair
+        if: github.event_name == 'push'
+        run: docker save omypic-web:ci omypic-api:ci | zstd -T0 -1 > "$RUNNER_TEMP/pair.tar.zst"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: tested-images
+          path: ${{ runner.temp }}/pair.tar.zst
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
 
   publish:
-    needs: [frontend, backend]
+    needs: [frontend, backend, codeql, images]
     if: >-
       github.event_name == 'push' &&
       github.repository == 'SSAFY12-B107/OmyPIc' &&
@@ -97,7 +146,11 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: bash .github/scripts/build-images.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: tested-images
+          path: ${{ runner.temp }}
+      - run: zstd -dc "$RUNNER_TEMP/pair.tar.zst" | docker load
       - name: Publish tested images and verify GHCR pulls
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
