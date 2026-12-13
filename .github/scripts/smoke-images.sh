@@ -26,7 +26,7 @@ WIT_AI_API_KEY=test_key
 MONGODB_URL=mongodb://localhost:27017
 EOF
 docker network create omypic-ci
-docker run --rm omypic-api:ci sh -ec 'test "$(id -u)" != 0; ffmpeg -version; celery --version; pip check'
+docker run --rm omypic-api:ci sh -ec 'test "$(id -u)" != 0; ffmpeg -version; celery --version; ! command -v pip'
 docker run --rm omypic-web:ci sh -ec 'test ! -e /app/node_modules; ! command -v nginx; caddy validate --config /etc/caddy/Caddyfile'
 docker run --rm omypic-api:ci python -c '
 from pydub import AudioSegment

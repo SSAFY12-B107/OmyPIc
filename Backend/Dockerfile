@@ -16,6 +16,8 @@ FROM python:3.11-slim-trixie AS dependencies
 RUN python -m venv /opt/venv && /opt/venv/bin/pip install -U pip setuptools wheel
 COPY requirements-runtime.txt /tmp/
 RUN --mount=type=cache,target=/root/.cache/pip /opt/venv/bin/pip install -r /tmp/requirements-runtime.txt
+# Validate dependencies before removing build-only tooling from the runtime venv.
+RUN /opt/venv/bin/pip check && /opt/venv/bin/python -m pip uninstall -y setuptools wheel pip
 
 FROM python:3.11-slim-trixie
 COPY --from=audio /usr/local/bin/ff* /usr/local/bin/
