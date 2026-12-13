@@ -9,15 +9,15 @@ uvicorn==0.34.0
 httpx==0.28.1
 
 # LangChain - AI/LLM integration framework
-langchain==0.3.21
-langchain_core==0.3.48
+langchain==0.3.30
+langchain_core==0.3.85
 langchain_google_genai==2.1.1
 langchain_groq==0.3.1
 
 # Database and data management
 motor==3.7.0
-pymongo==4.11.3
-PyJWT==2.10.1
+pymongo==4.18.3
+PyJWT==2.14.0
 
 # Data processing and validation
 numpy==2.2.4
@@ -35,7 +35,7 @@ beautifulsoup4==4.13.3
 prometheus_client==0.21.1
 
 # Utilities
-python-multipart==0.0.7  # For handling file uploads
+python-multipart==0.0.30  # For handling file uploads
 email-validator==2.1.0   # For email validation
 
 # scheduler
