@@ -21,7 +21,8 @@ FROM python:3.11-slim-trixie
 COPY --from=audio /usr/local/bin/ff* /usr/local/bin/
 ENV PATH="/opt/venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends libmp3lame0 \
-    && /usr/local/bin/python -m pip install --no-cache-dir -U pip setuptools wheel \
+    && /usr/local/bin/python -m pip uninstall -y setuptools wheel pip \
+    && rm -rf /usr/local/lib/python3.11/ensurepip \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --uid 10001 --create-home app
 COPY --from=dependencies /opt/venv /opt/venv
