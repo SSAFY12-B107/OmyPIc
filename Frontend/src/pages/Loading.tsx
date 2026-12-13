@@ -2,9 +2,7 @@ import styles from './Loading.module.css'
 import logo from "../assets/images/logo.png";
 import opigi from "../assets/images/opigi.png";
 
-type Props = {};
-
-function Loading({}: Props) {
+function Loading() {
   return (
     <div className={styles.loading}>
       <div className={styles.character}>

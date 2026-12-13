@@ -46,7 +46,7 @@ function TestMain() {
   } = useUserHistory({
     enablePolling: shouldPoll && !feedbackChecked,
     recentTestId,
-    onFeedbackReady: (testHistory) => {
+    onFeedbackReady: () => {
       // 피드백이 준비되면 상태 업데이트
       setFeedbackChecked(true);
 

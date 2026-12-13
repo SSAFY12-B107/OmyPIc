@@ -7,7 +7,7 @@ import { useHeader } from "@/contexts/HeaderContext";
 const WARNING_PATHS = ["/tests/practice"];
 
 // 스크립트 작성 페이지에 대한 경고 패턴
-const SCRIPT_WRITE_PATTERN = /^\/scripts\/[^\/]+\/[^\/]+\/write$/;
+const SCRIPT_WRITE_PATTERN = /^\/scripts\/[^/]+\/[^/]+\/write$/;
 
 console.log('SCRIPT_WRITE_PATTERN', SCRIPT_WRITE_PATTERN.test(location.pathname))
 

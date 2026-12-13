@@ -70,3 +70,4 @@ jobs:
           GEMINI_API_KEYS: ci-placeholder
           REDIS_URL: redis://localhost:6379/0
           CELERY_RESULT_BACKEND: redis://localhost:6379/1
+          WIT_AI_API_KEY: test_key

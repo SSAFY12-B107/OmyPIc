@@ -61,8 +61,8 @@ const AverageGradeChart: React.FC<AverageGradeChartProps> = ({
       legend: { display: false },
       tooltip: {
         callbacks: {
-          label: function (context: any) {
-            const value = context.raw;
+          label: function (context) {
+            const value = context.raw as number;
             const gradeMap: { [key: number]: string } = {
               100: "AL",
               80: "IH",

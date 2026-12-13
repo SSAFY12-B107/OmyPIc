@@ -12,6 +12,9 @@ import Switch from "@/components/survey/Switch";
 import MultiChoice from "@/components/survey/MultiChoice";
 import surveyData from "@/data/surveyData.json";
 
+type Choice = string | number;
+type Answer = Choice | boolean | Choice[];
+
 // 타입 정의 추가
 interface SurveyQuestion {
   id: string;
@@ -45,7 +48,7 @@ interface StepData {
 const Survey = () => {
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(0);
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, any>>(
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, Answer>>(
     {}
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -152,11 +155,6 @@ const Survey = () => {
     if (currentStep === steps.length - 1) {
       const totalSelectedItems = getTotalSelectedItems();
       if (totalSelectedItems < 12) {
-        // 모든 다중 선택 문항에 대한 에러 메시지 추가
-        const multiChoiceQuestionIds = pages
-          .filter((page) => page.type === "multiple")
-          .flatMap((page) => page.questions.map((q) => q.id));
-          
         // 현재 화면에 표시된 다중 선택 문항에만 에러 표시
         currentStepData.questions?.forEach((question) => {
           newErrors[question.id] = "총 12개 이상의 항목을 선택해주세요!";
@@ -206,7 +204,7 @@ const Survey = () => {
   const currentStepData = steps[currentStep];
 
   // 답변 업데이트 핸들러
-  const updateAnswer = (questionId: string, value: any) => {
+  const updateAnswer = (questionId: string, value: Answer) => {
     setSelectedAnswers((prev) => ({
       ...prev,
       [questionId]: value,
@@ -214,18 +212,24 @@ const Survey = () => {
   };
 
   // 단일 선택 답변 설정
-  const handleSingleSelect = (questionId: string, value: any) => {
+  const handleSingleSelect = (questionId: string, value: Answer) => {
     updateAnswer(questionId, value);
   };
 
   // 다중 선택 답변 설정
-  const handleMultiSelect = (questionId: string, values: any[]) => {
+  const handleMultiSelect = (questionId: string, values: Choice[]) => {
     updateAnswer(questionId, values);
   };
 
   // 현재 선택된 답변 가져오기
   const getSelectedValue = (questionId: string) => {
-    return selectedAnswers[questionId] || null;
+    const answer = selectedAnswers[questionId];
+    return typeof answer === 'string' || typeof answer === 'number' ? answer : null;
+  };
+
+  const getSelectedList = (questionId: string) => {
+    const answer = selectedAnswers[questionId];
+    return Array.isArray(answer) ? answer : [];
   };
 
   // 다중 선택 항목의 총 선택 개수 계산
@@ -253,12 +257,12 @@ const Survey = () => {
     try {
       // 서베이 데이터 구성
       const surveyData: SurveyData = {
-        profession: selectedAnswers["profession"],
+        profession: getSelectedValue("profession") ?? "",
         is_student:
           selectedAnswers["is_student"] === true ||
           selectedAnswers["is_student"] === "true",
-        studied_lecture: selectedAnswers["studied_lecture"],
-        living_place: selectedAnswers["living_place"],
+        studied_lecture: getSelectedValue("studied_lecture") ?? "",
+        living_place: getSelectedValue("living_place") ?? "",
         info: [], // 다중 선택 항목 통합
       };
 
@@ -407,7 +411,7 @@ const Survey = () => {
                   recommended: opt.recommended || false,
                 }))}
                 minSelect={question.minSelect || 1}
-                selected={getSelectedValue(question.id) || []}
+                selected={getSelectedList(question.id)}
                 onSelect={(values) => handleMultiSelect(question.id, values)}
                 totalSelected={getTotalSelectedItems()}
                 requiredTotal={12}

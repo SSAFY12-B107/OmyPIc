@@ -22,8 +22,6 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
   data,
   isLoading,
 }) => {
-  if (!isOpen) return null;
-
   const [clickType, setClickType] = useState<number>(0);
 
   // 데이터와 내부 속성의 존재 여부 확인
@@ -40,6 +38,7 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({
   const score = data?.score;
 
   const navigate = useNavigate();
+  if (!isOpen) return null;
 
   const handleBttn = (type: number) => {
     setClickType(type);
