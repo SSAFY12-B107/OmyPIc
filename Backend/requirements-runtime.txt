@@ -16,7 +16,7 @@ langchain_groq==1.2.1
 # Database and data management
 motor==3.7.0
 pymongo==4.18.3
-PyJWT==2.14.0
+PyJWT==2.15.1
 
 # Data processing and validation
 numpy==2.2.4
@@ -34,7 +34,7 @@ beautifulsoup4==4.13.3
 prometheus_client==0.21.1
 
 # Utilities
-python-multipart==0.0.30  # For handling file uploads
+python-multipart==0.0.34  # For handling file uploads
 email-validator==2.1.0   # For email validation
 
 # scheduler
