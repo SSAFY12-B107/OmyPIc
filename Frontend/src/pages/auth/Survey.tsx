@@ -370,7 +370,7 @@ const Survey = () => {
                   questionNumber={`${currentStepData.pageId}`}
                   questionText={question.question}
                   choices={question.options.map((opt) => ({
-                    id: opt.value,
+                    id: typeof opt.value === 'boolean' ? String(opt.value) : opt.value,
                     text: opt.label,
                     recommended: opt.recommended || false,
                   }))}

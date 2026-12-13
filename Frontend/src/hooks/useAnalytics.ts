@@ -132,7 +132,8 @@ export const useRouteChangeTracking = () => {
   useEffect(() => {
     // 처음 진입 시에만 레퍼러 정보 저장
     if (!prevPathRef.current) {
-      const documentReferrer = document.referrer;
+      const documentReferrer = 'referrer' in document && typeof document.referrer === 'string'
+        ? document.referrer : '';
       if (documentReferrer) {
         referrerRef.current = documentReferrer;
         // 외부 레퍼러 정보 이벤트 기록
