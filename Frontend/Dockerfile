@@ -1,13 +1,15 @@
-FROM node:22-alpine AS build
-
+# syntax=docker/dockerfile:1
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 WORKDIR /app
-
 COPY package.json package-lock.json ./
-
-RUN npm ci
-
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY . .
-
+ARG VITE_API_URL=""
+ARG VITE_GA_TRACKING_ID=""
+ARG VITE_HOTJAR_ID=""
 RUN npm run build
 
-CMD ["/bin/sh", "-c", "cp -r dist/* /usr/share/nginx/html/ && tail -f /dev/null"]
+FROM caddy:2-alpine
+COPY Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /app/dist/ /srv/
+EXPOSE 80 443

@@ -1,0 +1,21 @@
+{$SITE_ADDRESS::80} {
+	encode gzip
+	@backend path /api /api/* /docs /docs/* /redoc /openapi.json
+	handle @backend {
+		request_body {
+			max_size 15MB
+		}
+		reverse_proxy {$API_UPSTREAM:backend:8000}
+	}
+	handle /assets/* {
+		root * /srv
+		file_server
+	}
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		@revalidate path /index.html /sw.js /registerSW.js /manifest.webmanifest
+		header @revalidate Cache-Control "no-cache"
+		file_server
+	}
+}
