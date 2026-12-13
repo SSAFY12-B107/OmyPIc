@@ -1,4 +1,5 @@
 import os
+import os
 from typing import Dict, List, Any, Optional
 from datetime import datetime
 from langchain_core.prompts import PromptTemplate
@@ -8,7 +9,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from bson import ObjectId
 import json
 from core.config import settings  # 설정 모듈 가져오기
-from api.deps import get_next_groq_key, get_next_gemini_key  # API 키 순환 함수 가져오기
+from api.deps import get_next_gemini_key  # API 키 순환 함수 가져오기
 
 
 # 대신 함수로 LLM을 초기화하는 함수 구현
@@ -17,7 +18,7 @@ def get_llama_llm():
     return ChatGroq(
         model="llama-3.3-70b-versatile", 
         temperature=0.3,
-        api_key=get_next_groq_key()  # 순환 API 키 사용
+        api_key=os.environ["GROQ_API_KEY"]
     )
 
 def get_gemini_llm():

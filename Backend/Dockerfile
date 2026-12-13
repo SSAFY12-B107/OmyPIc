@@ -1,12 +1,27 @@
 # syntax=docker/dockerfile:1
-FROM python:3.11-slim AS dependencies
-RUN python -m venv /opt/venv
+# Build local audio codecs only, without network protocols or XML/TLS libraries.
+FROM debian:trixie-slim AS audio
+WORKDIR /build
+RUN sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/debian.sources \
+ && apt-get update && apt-get install -y --no-install-recommends build-essential libmp3lame-dev xz-utils nasm \
+ && apt-get source ffmpeg && cd ffmpeg-*/ \
+ && ./configure --disable-autodetect --disable-network --disable-doc --disable-debug \
+      --disable-everything --disable-ffplay --enable-libmp3lame --enable-protocol=file,pipe \
+      --enable-demuxer=mp3,wav,mov,ogg,matroska,aac,flac --enable-muxer=mp3,wav \
+      --enable-parser=mpegaudio,aac,opus,flac --enable-decoder=mp3,mp3float,pcm_s16le,pcm_s24le,pcm_f32le,aac,opus,vorbis,flac \
+      --enable-encoder=libmp3lame,pcm_s16le --enable-filter=aresample,aformat,anull \
+ && make -j4 ffmpeg ffprobe && install -m755 ffmpeg ffprobe /usr/local/bin/
+
+FROM python:3.11-slim-trixie AS dependencies
+RUN python -m venv /opt/venv && /opt/venv/bin/pip install -U pip setuptools wheel
 COPY requirements-runtime.txt /tmp/
 RUN --mount=type=cache,target=/root/.cache/pip /opt/venv/bin/pip install -r /tmp/requirements-runtime.txt
 
-FROM python:3.11-slim
+FROM python:3.11-slim-trixie
+COPY --from=audio /usr/local/bin/ff* /usr/local/bin/
 ENV PATH="/opt/venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends libmp3lame0 \
+    && /usr/local/bin/python -m pip install --no-cache-dir -U pip setuptools wheel \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --uid 10001 --create-home app
 COPY --from=dependencies /opt/venv /opt/venv

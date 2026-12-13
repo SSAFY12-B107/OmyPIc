@@ -13,8 +13,8 @@ for name in web api; do
   echo "### $name image" >> "$GITHUB_STEP_SUMMARY"
   jq -r '[.Results[].Vulnerabilities[]?] | group_by(.Severity)[] | "- \(.[0].Severity): \(length)"' "$report" >> "$GITHUB_STEP_SUMMARY"
   jq -r '.Results[].Vulnerabilities[]? | select(.Severity=="HIGH" or .Severity=="CRITICAL") | [.Severity,.PkgName,.VulnerabilityID,.InstalledVersion,.FixedVersion] | @tsv' "$report"
-  if ! jq -e '[.Results[].Vulnerabilities[]? | select(.Severity=="CRITICAL" and (.FixedVersion // "") != "")] | length == 0' "$report"; then
-    echo "::error::Fixable CRITICAL vulnerabilities in $name"
+  if ! jq -e '[.Results[].Vulnerabilities[]? | select((.Severity=="CRITICAL" or .Severity=="HIGH") and (.FixedVersion // "") != "")] | length == 0' "$report"; then
+    echo "::error::Fixable HIGH/CRITICAL vulnerabilities in $name"
     failed=1
   fi
 done

@@ -14,10 +14,9 @@ logger = logging.getLogger("script_generator")
 try:
     from langchain_groq import ChatGroq
     from langchain_google_genai import ChatGoogleGenerativeAI
-    from langchain.chains import LLMChain
-    from langchain.prompts import ChatPromptTemplate
-    from langchain.prompts.chat import SystemMessagePromptTemplate, HumanMessagePromptTemplate
-    from api.deps import get_next_groq_key, get_next_gemini_key
+    from langchain_core.prompts import ChatPromptTemplate
+    from langchain_core.prompts.chat import SystemMessagePromptTemplate, HumanMessagePromptTemplate
+    from api.deps import get_next_gemini_key
     from db.mongodb import get_mongodb, get_collection
 except ImportError as e:
     logger.error(f"필수 모듈 임포트 실패: {str(e)}")
@@ -394,7 +393,7 @@ async def generate_opic_script(problem_pk: str, answers: Dict[str, Any]) -> str:
         llm = ChatGroq(
             temperature=0.3,
             model_name="llama-3.3-70b-versatile",  # Groq에서 제공하는 Llama 모델
-            api_key=get_next_groq_key()  # Groq API 키
+            api_key=os.environ["GROQ_API_KEY"]  # Groq API 키
         )
         
         # 답변 정리

@@ -3,16 +3,15 @@ boto3==1.37.19
 botocore==1.37.19
 
 # FastAPI web framework and related packages
-fastapi==0.115.12
-starlette==0.46.1
+fastapi==0.168.0
+starlette==1.10.0
 uvicorn==0.34.0
 httpx==0.28.1
 
 # LangChain - AI/LLM integration framework
-langchain==0.3.30
-langchain_core==0.3.85
-langchain_google_genai==2.1.1
-langchain_groq==0.3.1
+langchain_core==1.9.4
+langchain_google_genai==4.6.0
+langchain_groq==1.2.1
 
 # Database and data management
 motor==3.7.0
@@ -22,9 +21,9 @@ PyJWT==2.14.0
 # Data processing and validation
 numpy==2.2.4
 pandas==2.2.3
-pydantic==2.10.6
-pydantic_core==2.27.2
-pydantic_settings==2.8.1
+pydantic==2.14.4
+pydantic_core==2.50.5
+pydantic_settings==2.16.4
 
 # Audio processing
 gtts==2.5.4
