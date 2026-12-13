@@ -6,7 +6,7 @@ RUN sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/debian.s
  && apt-get update && apt-get install -y --no-install-recommends build-essential libmp3lame-dev xz-utils nasm \
  && apt-get source ffmpeg && cd ffmpeg-*/ \
  && ./configure --disable-autodetect --disable-network --disable-doc --disable-debug \
-      --disable-everything --disable-ffplay --enable-libmp3lame --enable-protocol=file,pipe \
+      --disable-everything --disable-ffplay --enable-libmp3lame --enable-protocol=file,pipe,cache \
       --enable-demuxer=mp3,wav,mov,ogg,matroska,aac,flac --enable-muxer=mp3,wav \
       --enable-parser=mpegaudio,aac,opus,flac --enable-decoder=mp3,mp3float,pcm_s16le,pcm_s24le,pcm_f32le,aac,opus,vorbis,flac \
       --enable-encoder=libmp3lame,pcm_s16le --enable-filter=aresample,aformat,anull \

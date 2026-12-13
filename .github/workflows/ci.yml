@@ -96,11 +96,11 @@ jobs:
         with:
           category: /language:${{ matrix.language }}
           output: ${{ runner.temp }}/codeql
-      - name: Block critical CodeQL findings
+      - name: Block High and Critical CodeQL findings
         run: |
           jq -es '
             [.[].runs[] | (.tool.driver.rules | map({key: .id, value: .properties["security-severity"]}) | from_entries) as $scores
-             | .results[] | select((($scores[.ruleId] // "0") | tonumber) >= 9) | .ruleId]
+             | .results[] | select((($scores[.ruleId] // "0") | tonumber) >= 7) | .ruleId]
             | debug | length == 0' "$RUNNER_TEMP"/codeql/*.sarif
 
   images:
@@ -111,7 +111,11 @@ jobs:
         with:
           persist-credentials: false
       - run: bash .github/scripts/build-images.sh
+      - name: Verify API, audio codecs and web proxy
+        id: smoke
+        run: bash .github/scripts/smoke-images.sh
       - name: Scan both ARM64 images with Trivy
+        if: ${{ !cancelled() && (steps.smoke.outcome == 'success' || steps.smoke.outcome == 'failure') }}
         run: bash .github/scripts/scan-images.sh
       - uses: actions/upload-artifact@v4
         if: always() && !cancelled()

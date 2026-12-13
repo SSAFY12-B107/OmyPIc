@@ -1,6 +1,7 @@
 import os
 import logging
 import traceback
+from core.groq_config import groq_api_key
 from typing import Dict, List, Any
 
 # 모든 imports 전에 로깅 설정
@@ -393,7 +394,7 @@ async def generate_opic_script(problem_pk: str, answers: Dict[str, Any]) -> str:
         llm = ChatGroq(
             temperature=0.3,
             model_name="llama-3.3-70b-versatile",  # Groq에서 제공하는 Llama 모델
-            api_key=os.environ["GROQ_API_KEY"]  # Groq API 키
+            api_key=groq_api_key()  # Groq API 키
         )
         
         # 답변 정리

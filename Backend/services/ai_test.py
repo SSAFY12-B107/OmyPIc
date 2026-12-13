@@ -1,5 +1,4 @@
-import os
-import os
+from core.groq_config import groq_api_key
 from typing import Dict, List, Any, Optional
 from datetime import datetime
 from langchain_core.prompts import PromptTemplate
@@ -18,7 +17,7 @@ def get_llama_llm():
     return ChatGroq(
         model="llama-3.3-70b-versatile", 
         temperature=0.3,
-        api_key=os.environ["GROQ_API_KEY"]
+        api_key=groq_api_key()
     )
 
 def get_gemini_llm():

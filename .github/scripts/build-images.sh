@@ -7,4 +7,3 @@ labels=(
 )
 docker build "${labels[@]}" -t omypic-web:ci Frontend
 docker build "${labels[@]}" -t omypic-api:ci Backend
-bash .github/scripts/smoke-images.sh
