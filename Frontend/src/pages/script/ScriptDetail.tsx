@@ -13,9 +13,7 @@ interface TestNote {
   is_script: boolean;
 }
 
-type Props = {};
-
-function ScriptDetail({}: Props) {
+function ScriptDetail() {
   // URL 파라미터 가져오기
   const { category, problemId } = useParams<{
     category: string;

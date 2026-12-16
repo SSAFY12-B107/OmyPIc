@@ -2,9 +2,7 @@ import { Link } from 'react-router-dom';
 import styles from './NotFound.module.css';
 import NotFoundImage from '../assets/images/notfound.png';
 
-type Props = {}
-
-function NotFound({}: Props) {
+function NotFound() {
   return (
     <div className={styles.container}>
       <div className={styles.content}>

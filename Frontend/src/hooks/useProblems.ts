@@ -15,8 +15,8 @@ export interface ProblemDetail {
     _id: string;
     content: string;
   };
-  user_scripts: any[]; // 필요에 따라 더 구체적인 타입 정의 가능
-  test_notes: any[];   // 필요에 따라 더 구체적인 타입 정의 가능
+  user_scripts: { _id: string; content: string }[];
+  test_notes: { _id: string; content: string; created_at: string; is_script: boolean }[];
   script_limit: {
     used: number;
     limit: number;

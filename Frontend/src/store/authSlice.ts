@@ -9,7 +9,7 @@ export interface ProfileData {
 
 // 인증 상태 타입 정의
 export interface AuthState {
-  user: any | null;
+  user: Record<string, unknown> | null;
   isAuthenticated: boolean;
   profileData: ProfileData;
   loading: boolean;
@@ -34,7 +34,7 @@ const authSlice = createSlice({
   name: 'auth',
   initialState: initialAuthState,
   reducers: {
-    setUser: (state, action: PayloadAction<any>) => {
+    setUser: (state, action: PayloadAction<Record<string, unknown>>) => {
       state.user = action.payload;
       state.isAuthenticated = true;
     },

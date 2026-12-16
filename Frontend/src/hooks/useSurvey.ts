@@ -1,3 +1,4 @@
+import type { AxiosError } from 'axios';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../store/store';
@@ -54,7 +55,7 @@ export const useSurvey = () => {
       sessionStorage.setItem('isOnboarded', 'true');
       queryClient.invalidateQueries({ queryKey: ['user'] });
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<{ detail?: string }>) => {
       // 에러 처리
       console.error('설문 저장 오류:', error);
       

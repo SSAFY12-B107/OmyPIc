@@ -48,7 +48,7 @@ function TestExam() {
   const [currentProblem, setCurrentProblem] = useState<number>(1);
 
   // 한문제 평가 피드백 저장
-  const [randomProblemResult, setRandomProblemResult] = useState<any>(null);
+  const [randomProblemResult, setRandomProblemResult] = useState<React.ComponentProps<typeof FeedbackModal>["data"]>(null);
 
   // 오디오 상태
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -295,10 +295,11 @@ function TestExam() {
       }
     } else {
       try {
-        const mp3Recorder = new MicRecorder({
+        const recorderOptions = {
           bitRate: 64, // 매우 낮은 비트레이트 설정
           channels: 1, // 모노 채널 사용
-        } as any);
+        };
+        const mp3Recorder = new MicRecorder(recorderOptions);
         await mp3Recorder.start();
         setRecorder(mp3Recorder);
         setIsRecording(true);

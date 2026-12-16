@@ -1,47 +1,35 @@
-FROM python:3.11-slim
+# syntax=docker/dockerfile:1
+# Build local audio codecs only, without network protocols or XML/TLS libraries.
+FROM debian:trixie-slim AS audio
+WORKDIR /build
+RUN sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/debian.sources \
+ && apt-get update && apt-get install -y --no-install-recommends build-essential libmp3lame-dev xz-utils nasm \
+ && apt-get source ffmpeg && cd ffmpeg-*/ \
+ && ./configure --disable-autodetect --disable-network --disable-doc --disable-debug \
+      --disable-everything --disable-ffplay --enable-libmp3lame --enable-protocol=file,pipe,cache \
+      --enable-demuxer=mp3,wav,mov,ogg,matroska,aac,flac --enable-muxer=mp3,wav \
+      --enable-parser=mpegaudio,aac,opus,flac --enable-decoder=mp3,mp3float,pcm_s16le,pcm_s24le,pcm_f32le,aac,opus,vorbis,flac \
+      --enable-encoder=libmp3lame,pcm_s16le --enable-filter=aresample,aformat,anull \
+ && make -j4 ffmpeg ffprobe && install -m755 ffmpeg ffprobe /usr/local/bin/
 
+FROM python:3.11-slim-trixie AS dependencies
+RUN python -m venv /opt/venv && /opt/venv/bin/pip install -U pip setuptools wheel
+COPY requirements-runtime.txt /tmp/
+RUN --mount=type=cache,target=/root/.cache/pip /opt/venv/bin/pip install -r /tmp/requirements-runtime.txt
+# Validate dependencies before removing build-only tooling from the runtime venv.
+RUN /opt/venv/bin/pip check && /opt/venv/bin/python -m pip uninstall -y setuptools wheel pip
+
+FROM python:3.11-slim-trixie
+COPY --from=audio /usr/local/bin/ff* /usr/local/bin/
+ENV PATH="/opt/venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends libmp3lame0 \
+    && /usr/local/bin/python -m pip uninstall -y setuptools wheel pip \
+    && rm -rf /usr/local/lib/python3.11/ensurepip \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --uid 10001 --create-home app
+COPY --from=dependencies /opt/venv /opt/venv
 WORKDIR /app
-
-# 필요한 시스템 패키지 설치 (Git, ffmpeg, Python 개발 패키지, ALSA 포함)
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-    git \
-    ffmpeg \
-    python3-dev \
-    libasound2-dev && \
-    apt-get clean && \
-    rm -rf /var/lib/apt/lists/*
-
-# 종속성 파일 복사 (캐싱을 위해 먼저 복사)
-COPY requirements.txt .
-
-# pip 업그레이드 후 의존성 설치 (안정성 향상을 위해)
-RUN pip install --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
-
-# 애플리케이션 코드 복사
-COPY . .
-
-# 실행 설정
+COPY --chown=app:app . .
+USER app
 EXPOSE 8000
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
-
-# ============================================================================
-# Celery Worker 실행 명령어 (참고용 - 별도 컨테이너에서 실행)
-# ============================================================================
-#
-# Gevent ㅇ 사용 Celery Worker 실행:
-# celery -A celery_worker.celery_app worker \
-#   --pool=gevent \
-#   --concurrency=100 \
-#   --loglevel=info \
-#   --max-tasks-per-child=500 \
-#   --max-memory-per-child=512000
-#
-# 또는 celery_worker.py의 설정을 사용하는 경우:
-# celery -A celery_worker.celery_app worker --loglevel=info
-# (worker_pool, worker_concurrency 등은 celery_worker.py에 설정되어 있음)
-#
-# Flower 모니터링 대시보드 실행 (선택사항):
-# celery -A celery_worker.celery_app flower --port=5555
-# ============================================================================

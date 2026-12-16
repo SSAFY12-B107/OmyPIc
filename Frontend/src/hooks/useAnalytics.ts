@@ -27,7 +27,7 @@ export const useAnalytics = () => {
   }, []);
 
   // 페이지 뷰 추적 (커스텀 파라미터 지원 추가)
-  const logPageView = useCallback((path: string, customParams?: Record<string, any>) => {
+  const logPageView = useCallback((path: string, customParams?: Record<string, unknown>) => {
     const page = path || '';
     ReactGA.send({ 
       hitType: 'pageview', 
@@ -60,7 +60,7 @@ export const useAnalytics = () => {
   }, []);
 
   // 사용자 정보 설정
-  const setUserProperties = useCallback((userProperties: Record<string, any>) => {
+  const setUserProperties = useCallback((userProperties: Record<string, unknown>) => {
     ReactGA.set(userProperties);
     console.log('User properties set:', userProperties);
   }, []);
@@ -87,13 +87,13 @@ export const useRouteChangeTracking = () => {
     // 경로 패턴 정규화 규칙
     const normalizePatterns = [
       // scripts/:category/:problemId 패턴을 '/scripts/[category]/[problemId]'로 정규화
-      { pattern: /^\/scripts\/[^\/]+\/[^\/]+$/, normalized: '/scripts/[category]/[problemId]' },
+      { pattern: /^\/scripts\/[^/]+\/[^/]+$/, normalized: '/scripts/[category]/[problemId]' },
       // scripts/:category/:problemId/write 패턴을 '/scripts/[category]/[problemId]/write'로 정규화
-      { pattern: /^\/scripts\/[^\/]+\/[^\/]+\/write$/, normalized: '/scripts/[category]/[problemId]/write' },
+      { pattern: /^\/scripts\/[^/]+\/[^/]+\/write$/, normalized: '/scripts/[category]/[problemId]/write' },
       // scripts/:category 패턴을 '/scripts/[category]'로 정규화
-      { pattern: /^\/scripts\/[^\/]+$/, normalized: '/scripts/[category]' },
+      { pattern: /^\/scripts\/[^/]+$/, normalized: '/scripts/[category]' },
       // tests/feedback/:test_pk 패턴을 '/tests/feedback/[test_pk]'로 정규화
-      { pattern: /^\/tests\/feedback\/[^\/]+$/, normalized: '/tests/feedback/[test_pk]' },
+      { pattern: /^\/tests\/feedback\/[^/]+$/, normalized: '/tests/feedback/[test_pk]' },
     ];
 
     // 현재 경로가 정규화 패턴과 일치하는지 확인
@@ -132,7 +132,8 @@ export const useRouteChangeTracking = () => {
   useEffect(() => {
     // 처음 진입 시에만 레퍼러 정보 저장
     if (!prevPathRef.current) {
-      const documentReferrer = (document as any).referrer;
+      const documentReferrer = 'referrer' in document && typeof document.referrer === 'string'
+        ? document.referrer : '';
       if (documentReferrer) {
         referrerRef.current = documentReferrer;
         // 외부 레퍼러 정보 이벤트 기록

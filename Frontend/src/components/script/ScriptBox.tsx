@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import styles from "./ScriptBox.module.css";
 import { usePronunciationAudio } from "@/hooks/usePronunciation";
 

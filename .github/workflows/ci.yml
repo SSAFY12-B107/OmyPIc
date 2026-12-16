@@ -1,0 +1,161 @@
+name: OmyPIC CI
+
+on:
+  push:
+    branches: [master, ci/github-actions-checks]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: omypic-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+      - run: npm ci
+      - id: lint
+        run: npm run lint
+      - if: ${{ !cancelled() && steps.lint.outcome != 'skipped' }}
+        run: npm run build
+        env:
+          VITE_API_URL: ''
+
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Backend
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: Backend/requirements*.txt
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libasound2-dev
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest -q tests
+        env:
+          AWS_ACCESS_KEY_ID: ci-placeholder
+          AWS_SECRET_ACCESS_KEY: ci-placeholder
+          AWS_REGION: ap-northeast-2
+          AWS_S3_BUCKET_NAME: ci-test
+          AWS_EC2_METADATA_DISABLED: 'true'
+
+          CORS_ORIGINS: http://localhost:5173
+          FRONTEND_URL: http://localhost:5173
+          NAVER_REDIRECT_URI: http://localhost:8000/naver/callback
+          GOOGLE_REDIRECT_URI: http://localhost:8000/google/callback
+          GEMINI_API_KEYS: ci-placeholder
+          REDIS_URL: redis://localhost:6379/0
+          CELERY_RESULT_BACKEND: redis://localhost:6379/1
+          WIT_AI_API_KEY: test_key
+
+  codeql:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, python]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}
+          output: ${{ runner.temp }}/codeql
+      - name: Block High and Critical CodeQL findings
+        run: |
+          jq -es '
+            [.[].runs[] | (.tool.driver.rules | map({key: .id, value: .properties["security-severity"]}) | from_entries) as $scores
+             | .results[] | select((($scores[.ruleId] // "0") | tonumber) >= 7) | .ruleId]
+            | debug | length == 0' "$RUNNER_TEMP"/codeql/*.sarif
+
+  images:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: bash .github/scripts/build-images.sh
+      - name: Verify API, audio codecs and web proxy
+        id: smoke
+        run: bash .github/scripts/smoke-images.sh
+      - name: Scan both ARM64 images with Trivy
+        if: ${{ !cancelled() && (steps.smoke.outcome == 'success' || steps.smoke.outcome == 'failure') }}
+        run: bash .github/scripts/scan-images.sh
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: trivy-reports
+          path: ${{ runner.temp }}/scans/*.json
+          retention-days: 7
+      - name: Save verified image pair
+        if: github.event_name == 'push'
+        run: docker save omypic-web:ci omypic-api:ci | zstd -T0 -1 > "$RUNNER_TEMP/pair.tar.zst"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: tested-images
+          path: ${{ runner.temp }}/pair.tar.zst
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: [frontend, backend, codeql, images]
+    if: >-
+      github.event_name == 'push' &&
+      github.repository == 'SSAFY12-B107/OmyPIc' &&
+      (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/ci/github-actions-checks')
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: tested-images
+          path: ${{ runner.temp }}
+      - run: zstd -dc "$RUNNER_TEMP/pair.tar.zst" | docker load
+      - name: Publish tested images and verify GHCR pulls
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .github/scripts/publish-images.sh

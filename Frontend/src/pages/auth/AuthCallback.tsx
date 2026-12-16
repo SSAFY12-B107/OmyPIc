@@ -70,15 +70,8 @@ function AuthCallback() {
         setTimeout(() => navigate('/auth/login'), 1000);
       }
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       console.error('인증 오류:', error);
-      
-      let errorMessage = '인증 처리 중 오류가 발생했습니다';
-      if (error.response?.data) {
-        errorMessage = typeof error.response.data === 'object' 
-          ? JSON.stringify(error.response.data) 
-          : error.response.data;
-      }
       
       // 실패 시 로그인 페이지로 이동
       setTimeout(() => {
@@ -108,7 +101,6 @@ function AuthCallback() {
       
     } catch (err) {
       console.error('인증 처리 오류:', err);
-      const errorMessage = err instanceof Error ? err.message : '인증 처리 중 오류가 발생했습니다';
       
       setTimeout(() => navigate('/auth/login'), 1000);
     }

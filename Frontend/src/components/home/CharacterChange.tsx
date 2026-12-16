@@ -1,9 +1,7 @@
 import styles from './CharacterChange.module.css'
 import opigi from '@/assets/images/opigi.png'
 
-type Props = {}
-
-function CharacterChange({}: Props) {
+function CharacterChange() {
   return (
     <div className={styles['character-change']}>
       <p>[학습의지가 불타서 행복해!]</p>

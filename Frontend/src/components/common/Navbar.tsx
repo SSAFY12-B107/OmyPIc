@@ -1,9 +1,7 @@
 import { NavLink } from "react-router-dom";
 import styles from "./Navbar.module.css";
 
-type Props = {};
-
-function Navbar({}: Props) {
+function Navbar() {
   const tabs = [
     { to: "/tests", label: "실전 연습" },
     { to: "/scripts", label: "스크립트" },

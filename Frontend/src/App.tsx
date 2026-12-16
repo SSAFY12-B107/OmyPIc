@@ -49,8 +49,8 @@ function App() {
     }
     
     // 브라우저 종료/탭 닫기 추적
-    const win = window as any;
-    const doc = document as any;
+    const win = window;
+    const doc = document;
 
     const handleBeforeUnload = () => {
       const currentPath = win.location.pathname;

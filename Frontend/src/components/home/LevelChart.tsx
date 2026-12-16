@@ -66,7 +66,7 @@ function LevelChart({ testResult }: LevelChartProps) {
             rawDate: koreaDate, // 포맷팅에 사용할 날짜 저장
             index
           };
-        } catch (e) {
+        } catch {
           console.error("Invalid date format:", dateStr);
           return { date: new Date(0), rawDate: new Date(0), formatted: '', index };
         }
@@ -156,11 +156,7 @@ function LevelChart({ testResult }: LevelChartProps) {
           },
           stepSize: 1
         },
-        grid: {
-          border: {
-            display: false  // 그리드 테두리를 숨김
-          }
-        } as any
+        border: { display: false }
       },
       x: {
         grid: {

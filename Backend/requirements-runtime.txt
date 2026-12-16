@@ -1,0 +1,46 @@
+# AWS SDK - Amazon Web Services API usage
+boto3==1.37.19
+botocore==1.37.19
+
+# FastAPI web framework and related packages
+fastapi==0.168.0
+starlette==1.10.0
+uvicorn==0.34.0
+httpx==0.28.1
+
+# LangChain - AI/LLM integration framework
+langchain_core==1.9.4
+langchain_google_genai==4.6.0
+langchain_groq==1.2.1
+
+# Database and data management
+motor==3.7.0
+pymongo==4.18.3
+PyJWT==2.15.1
+
+# Data processing and validation
+numpy==2.2.4
+pandas==2.2.3
+pydantic==2.14.4
+pydantic_core==2.50.5
+pydantic_settings==2.16.4
+
+# Audio processing
+gtts==2.5.4
+pydub==0.25.1
+beautifulsoup4==4.13.3
+
+# Monitoring
+prometheus_client==0.21.1
+
+# Utilities
+python-multipart==0.0.34  # For handling file uploads
+email-validator==2.1.0   # For email validation
+
+# scheduler
+APScheduler==3.11.0
+
+# 비동기 처리
+redis==5.2.1
+celery==5.5.0
+gevent>=23.9.0  # Celery gevent pool - I/O Bound 작업 최적화 (100개 동시 처리)

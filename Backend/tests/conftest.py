@@ -13,6 +13,7 @@ pytest "fixtures"를 모아두는 파일
 
 import pytest
 import os
+import secrets
 from httpx import AsyncClient, ASGITransport
 from unittest.mock import AsyncMock, MagicMock
 
@@ -33,8 +34,8 @@ def setup_test_env():
     os.environ["REFRESH_TOKEN_EXPIRE_DAYS"] = "7"
     os.environ["WIT_AI_API_KEY"] = "test_wit_api_key"
     os.environ["MONGODB_URL"] = "mongodb://localhost:27017"
-    os.environ["JWT_SECRET_KEY"] = "test_jwt_secret"
-    os.environ["REFRESH_TOKEN_SECRET_KEY"] = "test_refresh_secret"
+    os.environ["JWT_SECRET_KEY"] = secrets.token_hex(32)
+    os.environ["REFRESH_TOKEN_SECRET_KEY"] = secrets.token_hex(32)
     os.environ["AWS_ACCESS_KEY_ID"] = "test_aws_key"
     os.environ["AWS_SECRET_ACCESS_KEY"] = "test_aws_secret"
     os.environ["AWS_REGION"] = "ap-northeast-2"
@@ -167,8 +168,8 @@ def create_test_tokens():
     from datetime import datetime, timedelta, timezone
 
     # test용 시크릿 키(실제 환경변수와 다름)
-    ACCESS_SECRET = "test_access_secret_key_12345"
-    REFRESH_SECRET = "test_refresh_secret_key_67890"
+    ACCESS_SECRET = secrets.token_bytes(32)
+    REFRESH_SECRET = secrets.token_bytes(32)
 
     def _create_tokens(user_id: str):
         now = datetime.now(timezone.utc)

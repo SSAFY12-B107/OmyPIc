@@ -117,7 +117,7 @@ function ScriptList() {
             {isFetchingNextPage && <LoadingSpinner />}
 
             {/* 비어있는 요소 - 더 이상 불러올 데이터가 없을 때 */}
-            {!hasNextPage && ((data?.pages[0] as any[])?.length > 0) && (
+            {!hasNextPage && ((data?.pages[0]?.length ?? 0) > 0) && (
               <div style={{ height: '10px' }}></div>
             )}
           </>
