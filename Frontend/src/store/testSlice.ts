@@ -7,7 +7,7 @@ export interface SingleProblem {
   problem_category: string;
   topic_category: string;
   content: string;
-  audio_s3_url: string;
+  audio_s3_url: string | null;
   high_grade_kit: boolean;
   user_id: string;
 }
@@ -26,7 +26,7 @@ export interface Test {
       problem_category: string;
       topic_category: string;
       problem: string;
-      audio_s3_url: string;
+      audio_s3_url: string | null;
       processing_status?: string;
       processing_message?: string;
     };

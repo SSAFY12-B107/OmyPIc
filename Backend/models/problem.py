@@ -9,6 +9,7 @@ class ProblemModel(BaseModel):
     topic_group: Optional[str] = None
     problem_category: str
     content: str
+    audio_key: Optional[str] = None
     audio_s3_url: Optional[str] = None
     high_grade_kit: bool
     problem_group_id: Optional[str] = None # 그룹 ID
@@ -23,7 +24,7 @@ class ProblemModel(BaseModel):
                 "topic_group": "고난도",
                 "problem_category": "short_conversation",
                 "content": "What does the woman suggest about the report?",
-                "audio_s3_url": "https://example-bucket.s3.amazonaws.com/audio/problem123.mp3",
+                "audio_s3_url": "https://media.example.com/audio/problem123.mp3",
                 "high_grade_kit": True,
                 "problem_group_id": "group1",
                 "problem_order": 1

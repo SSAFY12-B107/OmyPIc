@@ -92,10 +92,6 @@ pip install -r requirements.txt --no-cache-dir
 | `GOOGLE_CLIENT_ID`           | Google OAuth Client ID                    | `your-google-client-id`                    |
 | `GOOGLE_CLIENT_SECRET`       | Google OAuth Client Secret                | `your-google-client-secret`                |
 | `GOOGLE_REDIRECT_URI`        | Google OAuth Redirect URI                 | `http://localhost:8000/auth/google/callback`|
-| `AWS_ACCESS_KEY_ID`          | AWS 액세스 키                             | `your-aws-access-key-id`                   |
-| `AWS_SECRET_ACCESS_KEY`      | AWS 시크릿 키                             | `your-aws-secret-access-key`               |
-| `AWS_REGION`                 | S3 버킷이 위치한 AWS 리전                 | `ap-northeast-2`                           |
-| `AWS_S3_BUCKET_NAME`         | 사용할 S3 버킷 이름                       | `your-bucket-name`                         |
 | `GEMINI_API_KEYS`            | Google Gemini API 키 (쉼표로 다중 입력 가능) | `key1,key2`                             |
 | `GROQ_API_KEYS`              | Groq API 키 (쉼표로 다중 입력 가능)         | `key1,key2`                             |
 
@@ -132,6 +128,4 @@ pytest tests/
 - 문서 확인: `http://localhost:8000/docs` (Swagger UI)
 - OpenAPI JSON: `http://localhost:8000/openapi.json`
 ---
-
-
 
