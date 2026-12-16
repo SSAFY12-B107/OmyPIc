@@ -9,6 +9,7 @@ class ProblemModel(BaseModel):
     topic_group: Optional[str] = None
     problem_category: str
     content: str
+    audio_key: Optional[str] = None
     audio_s3_url: Optional[str] = None
     high_grade_kit: bool
     problem_group_id: Optional[str] = None # 그룹 ID

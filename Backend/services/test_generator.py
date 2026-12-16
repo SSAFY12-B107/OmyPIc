@@ -84,7 +84,7 @@ async def get_random_single_problem(
             "problem_category": problem.get("problem_category", ""),
             "topic_category": problem.get("topic_category", ""),
             "content": problem.get("content", ""),
-            "audio_s3_url": problem.get("audio_url") or problem.get("audio_s3_url"),
+            "audio_s3_url": problem.get("audio_key") or problem.get("audio_url") or problem.get("audio_s3_url"),
             "high_grade_kit": problem.get("high_grade_kit", False),
             "user_id": user_id
         }
@@ -179,7 +179,7 @@ async def get_random_single_problem_original(
             "problem_category": problem.get("problem_category", ""),
             "topic_category": problem.get("topic_category", ""),
             "content": problem.get("content", ""),
-            "audio_s3_url": problem.get("audio_url") or problem.get("audio_s3_url"),
+            "audio_s3_url": problem.get("audio_key") or problem.get("audio_url") or problem.get("audio_s3_url"),
             "high_grade_kit": problem.get("high_grade_kit", False),
             "user_id": user_id
         }
@@ -1046,7 +1046,7 @@ def create_problem_detail(problem: Dict[str, Any]) -> ProblemDetail:
         problem_category=problem.get("problem_category", "기타"),
         topic_category=problem.get("topic_category", "기타"),
         problem=problem.get("content", "문제 내용 없음"),
-        audio_s3_url=problem.get("audio_url") or problem.get("audio_s3_url"),
+        audio_s3_url=problem.get("audio_key") or problem.get("audio_url") or problem.get("audio_s3_url"),
         user_response=None,  # 사용자 응답은 아직 없음
         score=None,  # 점수는 아직 없음
         feedback=None,  # 피드백은 아직 없음

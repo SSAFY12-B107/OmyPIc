@@ -70,6 +70,7 @@ async def process_excel_and_save(file_path):
             "topic_category": row["topic_category"],
             "problem_category": row["problem_category"],
             "content": row["content"],
+            "audio_key": str(row["audio_key"]).strip() if pd.notna(row.get("audio_key")) else None,
             "audio_s3_url": next(
                 (str(row[key]).strip() for key in ("audio_url", "audio_s3_url")
                  if pd.notna(row.get(key)) and str(row[key]).strip()),

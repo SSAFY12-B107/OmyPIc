@@ -30,19 +30,9 @@ function TestExam() {
     state && state.tests ? state.tests.isRandomProblem : false
   );
 
-  const state = useSelector((state: RootState) => state);
-
-  console.log("전체 Redux 상태:", state);
-  console.log("currentTest 상태:", currentTest);
-  console.log("currentSingleProblem 상태:", currentSingleProblem);
-  console.log("isRandomProblem 상태:", isRandomProblem);
-  console.log("audioCache입니다", audioCache);
-
   // 테스트 타입에 따른 최대 문제 수 설정
   const maxValue = isRandomProblem ? 1 : currentTest?.test_type == 0 ? 15 : 3;
   console.log("maxValue", maxValue);
-  console.log("currentTest?.test_type", currentTest?.test_type);
-  console.log("currentTest", currentTest);
 
   // 문제번호 관리(ui)
   const [currentProblem, setCurrentProblem] = useState<number>(1);
@@ -117,7 +107,7 @@ function TestExam() {
 
   //응시 페이지 진입 시 Audio 객체 미리 생성
   useEffect(() => {
-    console.log("currentTest", currentTest);
+
     console.log("currentSingleProblem", currentSingleProblem);
 
     // 랜덤 문제인 경우
@@ -125,7 +115,7 @@ function TestExam() {
       if (!audioCache[currentProblem]) {
         const audioObj = new Audio(currentSingleProblem.audio_s3_url);
         audioCache[currentProblem] = audioObj;
-        console.log(`랜덤 문제 오디오 객체 생성됨:`, audioObj);
+
       }
     }
     // 일반 테스트인 경우
@@ -136,12 +126,12 @@ function TestExam() {
         i++
       ) {
         const problemData = currentTest.problem_data[i];
-        console.log("problemData", problemData);
+
         if (problemData && problemData.audio_s3_url) {
           if (!audioCache[i]) {
             const audioObj = new Audio(problemData.audio_s3_url);
             audioCache[i] = audioObj;
-            console.log(`오디오 캐시 저장됨 [${i}]:`, audioObj);
+
           }
         }
       }
@@ -172,7 +162,6 @@ function TestExam() {
   // 오디오 이벤트 설정(ui 설정정)
   useEffect(() => {
     const audio = audioCache[currentProblem];
-    if (audioCache) console.log("audioCache", audioCache);
 
     if (!audio) return;
 

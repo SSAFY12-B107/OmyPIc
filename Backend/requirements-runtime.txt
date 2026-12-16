@@ -1,3 +1,6 @@
+# Cloudflare R2 S3-compatible URL signing only
+botocore==1.45.1
+
 # FastAPI web framework and related packages
 fastapi==0.168.0
 starlette==1.10.0

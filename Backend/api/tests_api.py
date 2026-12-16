@@ -21,6 +21,7 @@ import logging
 from schemas.test import TestHistoryResponse, TestDetailResponse, TestCreationResponse, SingleProblemResponse, RandomProblemEvaluationResponse
 
 from services.evaluator import ResponseEvaluator
+from services.problem_audio import AudioConfigurationError
 from services.test_service import (
     create_test,
     process_audio_background,
@@ -173,6 +174,7 @@ async def get_test_detail(
 
 @router.post("/{test_type}", response_model=Union[TestCreationResponse, SingleProblemResponse])
 async def make_test(
+    response: Response,
     test_type: int = Path(..., ge=1, le=5, description="테스트 유형: 1은 15문제, 2는 1문제, 3~5는 유형별 문제"),
     current_user: User = Depends(get_current_user),
     db: Database = Depends(get_mongodb)
@@ -189,6 +191,7 @@ async def make_test(
     현재 로그인한 사용자의 배경 정보(background_survey.info)를 기반으로
     관심사에 맞는 문제들로 테스트를 구성합니다.
     """
+    response.headers["Cache-Control"] = "private, no-store"
     # 현재 인증된 사용자 정보 사용
     user_id = str(current_user.id)
     
@@ -304,7 +307,10 @@ async def make_test(
                 {"$inc": {limit_field: -1}}
             )
             raise e
-        
+
+    except AudioConfigurationError:
+        # The inner handler already restored the attempt count.
+        return JSONResponse(status_code=503, content={"detail": "문제 음원 설정을 확인해 주세요."})
     except bson_errors.InvalidId as e:
         # ObjectId 변환 오류
         return JSONResponse(

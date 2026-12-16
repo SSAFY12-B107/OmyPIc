@@ -1,5 +1,7 @@
 from typing import List, Optional, Dict
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
+from typing import Annotated
+from services.problem_audio import playback_url
 from datetime import datetime
 from models.test import TestTypeEnum
 
@@ -118,7 +120,7 @@ class TestCreationProblemDetail(BaseModel):
     problem_category: Optional[str] = None
     topic_category: Optional[str] = None
     problem: Optional[str] = None
-    audio_s3_url: Optional[str] = None
+    audio_s3_url: Annotated[Optional[str], AfterValidator(playback_url)] = None
     processing_status: Optional[str] = "pending"
     processing_message: Optional[str] = "문제가 생성되었습니다."
 
@@ -145,7 +147,7 @@ class SingleProblemResponse(BaseModel):
     problem_category: str
     topic_category: str
     content: str
-    audio_s3_url: Optional[str] = None
+    audio_s3_url: Annotated[Optional[str], AfterValidator(playback_url)] = None
     high_grade_kit: bool = False
     user_id: str
     
